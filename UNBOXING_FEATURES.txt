@@ -1,0 +1,14 @@
+MEMENTO DIGITAL UNBOXING EXPERIENCE
+
+Features aggiunte:
+- Intro fullscreen cinematic
+- Logo reveal MEMENTO
+- Glow ambient #FF7950
+- Pulsante ENTER EXPERIENCE
+- Floating animation
+- Luxury black loading screen
+- UX premium ready for Framer/Vercel
+
+Vercel:
+Build Command: npm run build
+Output Directory: dist

@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEMENTO CONFIGURATOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020202;color:white;font-family:Inter,Helvetica,Arial,sans-serif}
+#app{position:fixed;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.12),transparent 32%),linear-gradient(90deg,#010101,#111,#010101)}
+canvas{display:block;position:absolute;inset:0;z-index:1}
+.logo-bg{position:absolute;z-index:0;left:50%;top:2%;transform:translateX(-50%);width:min(86vw,1300px);opacity:.72;filter:drop-shadow(0 0 42px rgba(255,255,255,.95)) drop-shadow(0 0 130px rgba(255,255,255,.6));pointer-events:none;transition:filter .35s ease, opacity .35s ease}
+.brand{position:absolute;top:28px;left:34px;z-index:5;width:190px;filter:drop-shadow(0 0 18px rgba(255,255,255,.55))}
+.brand img{display:block;width:100%;height:auto}
+.panel{position:absolute;left:34px;top:150px;width:235px;max-height:calc(100vh - 210px);overflow:auto;z-index:5;background:rgba(18,18,18,.62);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:20px;box-shadow:0 20px 80px rgba(0,0,0,.55)}
+.section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.section:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+h3{margin:0 0 12px;font-size:12px;letter-spacing:1.8px;text-transform:uppercase}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button,select{color:white;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;cursor:pointer}
+.arrow{position:absolute;z-index:20;top:50%;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;font-size:34px;line-height:1;background:rgba(0,0,0,.42);backdrop-filter:blur(12px);box-shadow:0 0 26px rgba(255,255,255,.18);pointer-events:auto}
+.arrow:hover{background:rgba(255,255,255,.14);box-shadow:0 0 34px rgba(255,255,255,.35)}
+.arrow.left{left:290px}
+.arrow.right{right:180px}
+.light-row{display:flex;gap:9px;flex-wrap:wrap}
+.light-swatch{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.model-fade-out{animation:fadeOutModel .28s ease forwards}
+.model-fade-in{animation:fadeInModel .38s ease forwards}
+@keyframes fadeOutModel{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.94)}}
+@keyframes fadeInModel{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
+select{width:100%;height:38px;padding:0 10px;text-transform:uppercase;letter-spacing:1px;background:#111;color:#fff;border:1px solid rgba(255,255,255,.28)}
+select option{background:#111;color:#fff;font-size:13px;letter-spacing:0;text-transform:none;padding:10px}
+select:focus{outline:2px solid rgba(255,255,255,.55)}
+.rgb-wrap{display:flex;align-items:center;gap:12px}
+.color-picker{width:44px;height:38px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:transparent;padding:3px;cursor:pointer}
+.range{width:120px;accent-color:white}
+#app.bg-normal{background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.12),transparent 32%),linear-gradient(90deg,#010101,#111,#010101)}
+#app.bg-negative{background:radial-gradient(circle at 50% 42%,rgba(0,0,0,.18),transparent 34%),linear-gradient(90deg,#f4f4f4,#bcbcbc,#f4f4f4)}
+#app.bg-hdri1{background:
+ radial-gradient(circle at 50% 15%,rgba(255,255,255,.28),transparent 20%),
+ radial-gradient(circle at 15% 50%,rgba(255,255,255,.12),transparent 24%),
+ radial-gradient(circle at 85% 55%,rgba(255,255,255,.10),transparent 24%),
+ linear-gradient(135deg,#030303,#161616 42%,#050505)}
+#app.bg-hdri2{background:
+ radial-gradient(circle at 52% 22%,rgba(150,205,255,.36),transparent 24%),
+ radial-gradient(circle at 16% 60%,rgba(0,120,255,.22),transparent 28%),
+ radial-gradient(circle at 88% 60%,rgba(60,120,255,.18),transparent 26%),
+ linear-gradient(135deg,#00030a,#071221 44%,#000)}
+#app.bg-hdri3{background:
+ radial-gradient(circle at 50% 18%,rgba(255,210,150,.33),transparent 25%),
+ radial-gradient(circle at 14% 64%,rgba(255,135,60,.18),transparent 28%),
+ radial-gradient(circle at 85% 55%,rgba(255,230,180,.16),transparent 26%),
+ linear-gradient(135deg,#080402,#1a1008 45%,#020101)}
+
+.swatch{width:38px;height:38px;border-radius:999px;background-size:cover;background-position:center;box-shadow:inset 0 0 0 999px rgba(0,0,0,.18)}
+.swatch.active{outline:2px solid #fff;box-shadow:0 0 20px rgba(255,255,255,.45), inset 0 0 0 999px rgba(0,0,0,.06)}
+.tools{position:absolute;right:34px;bottom:80px;z-index:5;background:rgba(18,18,18,.62);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px;display:grid;gap:10px}
+.tool{width:104px;height:46px;border-radius:10px;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:5;font-size:12px;letter-spacing:2px;opacity:.82;text-shadow:0 0 12px rgba(255,255,255,.5);white-space:nowrap}
+.loading{position:absolute;inset:0;display:grid;place-items:center;background:#000;z-index:50;text-align:center}
+.loader-brand{display:grid;place-items:center;animation:pulseLoader 1.8s ease-in-out infinite}
+.loader-brand img{width:min(300px,56vw);filter:drop-shadow(0 0 26px rgba(255,255,255,.55))}
+.loader-brand span{display:none}
+@keyframes pulseLoader{0%,100%{opacity:.72;transform:scale(.985)}50%{opacity:1;transform:scale(1)}}
+.error{color:#ffb3b3;text-align:center;line-height:1.5;max-width:720px;padding:30px}
+@media(max-width:800px){
+ .panel{left:12px;top:auto;bottom:86px;width:calc(100% - 24px);display:block;padding:16px}
+ .tools{right:12px;bottom:12px;grid-auto-flow:column}
+ .hint{display:none}
+ .brand{left:18px;top:18px}
+ .logo-bg{width:130vw;top:8%}
+}
+
+body{
+letter-spacing:.08em;
+}
+
+#app{
+background:
+radial-gradient(circle at 50% 15%, rgba(255,255,255,.10), transparent 18%),
+radial-gradient(circle at 50% 40%, rgba(255,255,255,.05), transparent 30%),
+linear-gradient(180deg,#020202 0%,#090909 45%,#000000 100%);
+}
+
+.logo-bg{
+opacity:.38 !important;
+width:min(90vw,1450px) !important;
+top:-2% !important;
+mix-blend-mode:screen;
+}
+
+.panel{
+background:rgba(8,8,8,.74) !important;
+border:1px solid rgba(255,255,255,.12) !important;
+backdrop-filter:blur(28px) saturate(140%) !important;
+box-shadow:
+0 0 0 1px rgba(255,255,255,.04),
+0 25px 90px rgba(0,0,0,.7),
+0 0 40px rgba(255,255,255,.04) !important;
+}
+
+.tools{
+background:rgba(8,8,8,.74) !important;
+border:1px solid rgba(255,255,255,.12) !important;
+backdrop-filter:blur(28px) saturate(140%) !important;
+box-shadow:
+0 25px 90px rgba(0,0,0,.7),
+0 0 40px rgba(255,255,255,.04) !important;
+}
+
+h3{
+font-size:10px !important;
+font-weight:700 !important;
+letter-spacing:.24em !important;
+opacity:.9;
+}
+
+button,
+select{
+font-family:Inter,Helvetica,Arial,sans-serif !important;
+font-weight:600 !important;
+letter-spacing:.18em !important;
+text-transform:uppercase !important;
+transition:
+transform .25s ease,
+background .25s ease,
+border-color .25s ease,
+box-shadow .25s ease,
+opacity .25s ease !important;
+}
+
+button:hover,
+select:hover{
+transform:translateY(-1px);
+border-color:rgba(255,255,255,.32) !important;
+box-shadow:0 0 26px rgba(255,255,255,.10);
+}
+
+.tool{
+background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)) !important;
+height:48px !important;
+}
+
+.swatch{
+border:1px solid rgba(255,255,255,.14) !important;
+overflow:hidden;
+position:relative;
+}
+
+.swatch::after{
+content:"";
+position:absolute;
+inset:0;
+background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 60%);
+opacity:.7;
+}
+
+.swatch.active{
+outline:1px solid rgba(255,255,255,.9) !important;
+box-shadow:
+0 0 0 1px rgba(255,255,255,.22),
+0 0 28px rgba(255,255,255,.18),
+0 12px 32px rgba(0,0,0,.45) !important;
+transform:scale(1.05);
+}
+
+.arrow{
+background:rgba(10,10,10,.55) !important;
+border:1px solid rgba(255,255,255,.10);
+box-shadow:
+0 10px 40px rgba(0,0,0,.6),
+0 0 20px rgba(255,255,255,.06) !important;
+}
+
+.arrow:hover{
+transform:translateY(-50%) scale(1.08) !important;
+background:rgba(255,255,255,.08) !important;
+}
+
+.brand{
+width:220px !important;
+opacity:.95;
+}
+
+.loading{
+background:#000 !important;
+}
+
+.loader-brand img{
+width:min(360px,60vw) !important;
+filter:
+drop-shadow(0 0 18px rgba(255,255,255,.45))
+drop-shadow(0 0 60px rgba(255,255,255,.18)) !important;
+}
+
+.hint{
+font-size:10px !important;
+letter-spacing:.32em !important;
+text-transform:uppercase !important;
+opacity:.6 !important;
+}
+
+.section{
+border-bottom:1px solid rgba(255,255,255,.06) !important;
+padding-bottom:20px !important;
+margin-bottom:20px !important;
+}
+
+.color-picker{
+background:#0a0a0a !important;
+}
+
+.range{
+opacity:.9;
+}
+
+::-webkit-scrollbar{
+width:6px;
+}
+::-webkit-scrollbar-thumb{
+background:rgba(255,255,255,.14);
+border-radius:999px;
+}
+
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+:root{--accent:#FF7950!important;--memento-accent:#FF7950!important;}
+button:hover,a:hover,select:hover,label:hover,.active,.selected,[aria-selected="true"],.swatch:hover,.swatch.active{
+  color:#FF7950!important;
+  border-color:#FF7950!important;
+  box-shadow:0 0 26px rgba(255,121,80,.25)!important;
+}
+</style>
+
+
+<style>
+#memento-intro{
+position:fixed;
+inset:0;
+background:#050505;
+z-index:99999;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+overflow:hidden;
+transition:opacity 1.2s ease;
+}
+#memento-intro.hidden{
+opacity:0;
+pointer-events:none;
+}
+#memento-intro .glow{
+position:absolute;
+width:60vw;
+height:60vw;
+background:radial-gradient(circle,#FF795055 0%,transparent 70%);
+filter:blur(60px);
+animation:pulse 4s ease-in-out infinite;
+}
+#memento-intro img{
+width:min(280px,60vw);
+position:relative;
+z-index:2;
+opacity:0;
+transform:translateY(20px);
+animation:fadeUp 1.4s forwards;
+}
+#memento-intro .subtitle{
+margin-top:22px;
+color:#ffffffaa;
+font-family:Arial,sans-serif;
+letter-spacing:.4em;
+font-size:10px;
+z-index:2;
+opacity:0;
+animation:fadeUp 1.6s .3s forwards;
+}
+#memento-intro .cta{
+margin-top:28px;
+padding:14px 24px;
+border:1px solid #FF7950;
+color:#fff;
+background:transparent;
+border-radius:999px;
+letter-spacing:.28em;
+font-size:10px;
+cursor:pointer;
+z-index:2;
+transition:.3s ease;
+opacity:0;
+animation:fadeUp 1.6s .6s forwards;
+}
+#memento-intro .cta:hover{
+background:#FF7950;
+box-shadow:0 0 30px #FF795080;
+}
+@keyframes fadeUp{
+to{opacity:1;transform:translateY(0)}
+}
+@keyframes pulse{
+0%,100%{transform:scale(1)}
+50%{transform:scale(1.1)}
+}
+.memento-floating{
+animation:mementoFloat 6s ease-in-out infinite;
+}
+@keyframes mementoFloat{
+0%,100%{transform:translateY(0px)}
+50%{transform:translateY(-12px)}
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="memento-intro">
+<div class="glow"></div>
+<img src="assets/logo/memento-logo.webp" alt="Memento Logo"/>
+<div class="subtitle">DIGITAL UNBOXING EXPERIENCE</div>
+<button class="cta" onclick="window.startMementoExperience()">ENTER EXPERIENCE</button>
+</div>
+
+<div id="app" class="bg-normal">
+  <img class="logo-bg" src="assets/logo/memento-logo.webp" alt="">
+  <div class="brand"><img src="assets/logo/memento-logo.webp" alt="Memento Configurator"></div>
+
+  <div class="panel">
+    <div class="section">
+      <h3>Model</h3>
+      <select id="modelSelect"></select>
+    </div>
+
+    <div class="section">
+      <h3>Glow RGB</h3>
+      <div class="rgb-wrap">
+        <input id="glowColor" class="color-picker" type="color" value="#ffffff">
+        <input id="glowRange" class="range" type="range" min="0" max="100" value="75">
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Background</h3>
+      <select id="backgroundSelect">
+        <option value="normal">MONO BLACK</option>
+        <option value="negative">NEGATIVE</option>
+        <option value="hdri1">STUDIO</option>
+        <option value="hdri2">NEON</option>
+        <option value="hdri3">LUXURY</option>
+      </select>
+    </div>
+
+    <div id="texturePanel"></div>
+  </div>
+
+  <button class="arrow left" id="prevModel">‹</button>
+  <button class="arrow right" id="nextModel">›</button>
+
+  <div class="tools">
+    <button class="tool" id="resetBtn">RESET</button>
+    <button class="tool" id="wireBtn">WIREFRAME</button>
+    <button class="tool" id="autoBtn">AUTO</button>
+    <button class="tool" id="shotBtn">EXPORT</button>
+  </div>
+
+  <div class="hint">DRAG TO ROTATE &nbsp; • &nbsp; SCROLL TO ZOOM &nbsp; • &nbsp; RIGHT DRAG TO PAN</div>
+  <div class="loading" id="loading">
+    <div class="loader-brand">
+      <img src="assets/logo/memento-logo.webp" alt="MEMENTO"><div style="margin-top:18px;font-size:11px;letter-spacing:.45em;font-weight:600;color:rgba(255,255,255,.72)">CONFIGURATOR EXPERIENCE</div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+
+const app = document.getElementById("app");
+const loading = document.getElementById("loading");
+const texturePanel = document.getElementById("texturePanel");
+const modelSelect = document.getElementById("modelSelect");
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.01, 5000);
+camera.position.set(0, 0.9, 4.2);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+app.prepend(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.9;
+controls.target.set(0, 0.75, 0);
+controls.minDistance = 1.2;
+controls.maxDistance = 7;
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+const key = new THREE.DirectionalLight(0xffffff, 2.8); key.position.set(3,4,4); scene.add(key);
+const rim1 = new THREE.DirectionalLight(0xffffff, 2.5); rim1.position.set(-4,2,-3); scene.add(rim1);
+const rim2 = new THREE.DirectionalLight(0xffffff, 2.2); rim2.position.set(4,2,-3); scene.add(rim2);
+const controllableLights = [key, rim1, rim2];
+
+let manifest = {};
+let modelKeys = [];
+let currentModelKey = null;
+let model = null;
+let wireframe = false;
+let materialTargets = {};
+let hasLoadedOnce = false;
+let isSwitchingModel = false;
+
+function setInterfaceVisible(visible){
+  const display = visible ? "" : "none";
+  document.querySelector(".logo-bg").style.display = display;
+  document.querySelector(".brand").style.display = display;
+  document.querySelector(".panel").style.display = display;
+  document.querySelector(".tools").style.display = display;
+  document.querySelector(".hint").style.display = display;
+  document.querySelectorAll(".arrow").forEach(a => {
+    a.style.display = display;
+    a.style.pointerEvents = visible ? "auto" : "none";
+  });
+}
+const texLoader = new THREE.TextureLoader();
+
+function normalizeName(v){
+  return String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function materialMatches(materialName, aliases){
+  const n = normalizeName(materialName);
+  return aliases.some(alias=>{
+    const a = normalizeName(alias);
+    return n === a || n.includes(a);
+  });
+}
+
+function loadTexture(path){
+  const t = texLoader.load(path);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = true;
+  return t;
+}
+
+function convertMaterial(sourceMaterial){
+  const mat = new THREE.MeshStandardMaterial({
+    name: sourceMaterial?.name || "",
+    color: 0xffffff,
+    map: sourceMaterial?.map || null,
+    roughness: sourceMaterial?.roughness ?? .78,
+    metalness: sourceMaterial?.metalness ?? .03,
+    side: THREE.DoubleSide
+  });
+  mat.wireframe = wireframe;
+  return mat;
+}
+
+function prepareMeshMaterials(mesh){
+  if(Array.isArray(mesh.material)){
+    mesh.material = mesh.material.map(m=>convertMaterial(m));
+  } else {
+    mesh.material = convertMaterial(mesh.material);
+  }
+}
+
+function centerAndFit(obj){
+  obj.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(obj);
+  const center = box.getCenter(new THREE.Vector3());
+
+  obj.position.x -= center.x;
+  obj.position.y -= center.y;
+  obj.position.z -= center.z;
+  obj.updateMatrixWorld(true);
+
+  const box2 = new THREE.Box3().setFromObject(obj);
+  const size = box2.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+
+  if(maxDim > 0){
+    obj.scale.multiplyScalar(2.55 / maxDim);
+  }
+
+  obj.updateMatrixWorld(true);
+
+  const box3 = new THREE.Box3().setFromObject(obj);
+  const c = box3.getCenter(new THREE.Vector3());
+  const s = box3.getSize(new THREE.Vector3());
+
+  controls.target.set(c.x, c.y + s.y * .08, c.z);
+  camera.position.set(c.x, c.y + s.y * .08, c.z + 3.9);
+  camera.lookAt(controls.target);
+  controls.update();
+}
+
+function findMaterialSlots(groupConfig){
+  const aliases = groupConfig.aliases || [];
+  const slots = [];
+
+  model.traverse(mesh=>{
+    if(!mesh.isMesh) return;
+
+    if(Array.isArray(mesh.material)){
+      mesh.material.forEach((mat, index)=>{
+        if(materialMatches(mat?.name, aliases)){
+          slots.push({ mesh, index });
+        }
+      });
+    } else {
+      if(materialMatches(mesh.material?.name, aliases)){
+        slots.push({ mesh, index:null });
+      }
+    }
+  });
+
+  return slots;
+}
+
+function applyTexture(groupKey, path){
+  if(!model) return;
+
+  const map = loadTexture(path);
+  const slots = materialTargets[groupKey] || [];
+
+  if(slots.length === 0){
+    // fallback for polo/simple models: apply to all visible meshes only for single-color group
+    if(groupKey === "color"){
+      model.traverse(mesh=>{
+        if(!mesh.isMesh) return;
+        if(Array.isArray(mesh.material)){
+          mesh.material.forEach(mat=>{ mat.map = map; mat.needsUpdate = true; });
+        } else {
+          mesh.material.map = map;
+          mesh.material.needsUpdate = true;
+        }
+      });
+    }
+    return;
+  }
+
+  slots.forEach(slot=>{
+    const mat = slot.index === null ? slot.mesh.material : slot.mesh.material[slot.index];
+    mat.map = map;
+    mat.needsUpdate = true;
+    mat.wireframe = wireframe;
+  });
+}
+
+function buildTextureUI(modelConfig){
+  texturePanel.innerHTML = "";
+
+  Object.entries(modelConfig.groups).forEach(([groupKey, groupConfig])=>{
+    if(!groupConfig.textures || !groupConfig.textures.length) return;
+
+    const section = document.createElement("div");
+    section.className = "section";
+    section.innerHTML = `<h3>${groupConfig.label || groupKey}</h3><div class="row"></div>`;
+
+    const row = section.querySelector(".row");
+
+    groupConfig.textures.forEach((path, i)=>{
+      const b = document.createElement("button");
+      b.className = "swatch" + (i === 0 ? " active" : "");
+      b.style.backgroundImage = `url(${path})`;
+
+      b.onclick = ()=>{
+        row.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+        b.classList.add("active");
+        applyTexture(groupKey, path);
+      };
+
+      row.appendChild(b);
+    });
+
+    texturePanel.appendChild(section);
+  });
+}
+
+function disposeObject(obj){
+  if(!obj) return;
+
+  scene.remove(obj);
+
+  obj.traverse(o=>{
+    if(o.geometry) o.geometry.dispose?.();
+
+    if(o.material){
+      if(Array.isArray(o.material)) o.material.forEach(m=>m.dispose?.());
+      else o.material.dispose?.();
+    }
+  });
+}
+
+function setModelOpacity(obj, opacity){
+  if(!obj) return;
+
+  obj.traverse(o=>{
+    if(!o.isMesh || !o.material) return;
+
+    const setMat = mat=>{
+      mat.transparent = true;
+      mat.opacity = opacity;
+      mat.needsUpdate = true;
+    };
+
+    if(Array.isArray(o.material)) o.material.forEach(setMat);
+    else setMat(o.material);
+  });
+}
+
+function animateModelSwitch(oldModel, newModel, direction = 1){
+  return new Promise(resolve=>{
+    const duration = 950;
+    const startTime = performance.now();
+
+    const oldStartX = oldModel ? oldModel.position.x : 0;
+    const newFinalX = newModel.position.x;
+    const offset = direction * 1.65;
+
+    if(newModel){
+      newModel.position.x = newFinalX + offset;
+      setModelOpacity(newModel, 0);
+    }
+
+    function frame(){
+      const t = Math.min(1, (performance.now() - startTime) / duration);
+      const ease = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      if(oldModel){
+        oldModel.position.x = oldStartX - offset * ease;
+        setModelOpacity(oldModel, 1 - ease);
+      }
+
+      if(newModel){
+        newModel.position.x = newFinalX + offset * (1 - ease);
+        setModelOpacity(newModel, ease);
+      }
+
+      if(t < 1){
+        requestAnimationFrame(frame);
+      } else {
+        if(oldModel) disposeObject(oldModel);
+        if(newModel){
+          newModel.position.x = newFinalX;
+          setModelOpacity(newModel, 1);
+        }
+        resolve();
+      }
+    }
+
+    frame();
+  });
+}
+
+function preloadFBX(path){
+  return new Promise((resolve, reject)=>{
+    new FBXLoader().load(path, resolve, undefined, reject);
+  });
+}
+
+async function loadModel(modelKey, direction = 1){
+  if(isSwitchingModel) return;
+  isSwitchingModel = true;
+
+  currentModelKey = modelKey;
+  const modelConfig = manifest[modelKey];
+
+  if(!hasLoadedOnce){
+    loading.style.display = "grid";
+  }
+
+  try{
+    const obj = await preloadFBX(modelConfig.model);
+    const oldModel = model;
+    model = obj;
+
+    model.traverse(o=>{
+      if(!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = true;
+      prepareMeshMaterials(o);
+    });
+
+    scene.add(model);
+    centerAndFit(model);
+
+    materialTargets = {};
+    Object.entries(modelConfig.groups).forEach(([groupKey, groupConfig])=>{
+      materialTargets[groupKey] = findMaterialSlots(groupConfig);
+    });
+
+    buildTextureUI(modelConfig);
+
+    Object.entries(modelConfig.groups).forEach(([groupKey, groupConfig])=>{
+      if(groupConfig.textures && groupConfig.textures[0]){
+        applyTexture(groupKey, groupConfig.textures[0]);
+      }
+    });
+
+    // On first load: fade in logo/loading out. On next loads: crossfade/slide model-to-model.
+    if(!hasLoadedOnce){
+      setModelOpacity(model, 0);
+      await animateModelSwitch(null, model, direction);
+      loading.style.opacity = "0";
+      loading.style.transition = "opacity .45s ease";
+      setTimeout(()=>{
+        loading.style.display = "none";
+        loading.style.opacity = "1";
+        setInterfaceVisible(true);
+      }, 460);
+      hasLoadedOnce = true;
+    } else {
+      await animateModelSwitch(oldModel, model, direction);
+    }
+  } catch(err){
+    console.error(err);
+    loading.style.display = "grid";
+    loading.innerHTML = `<div class="error">Errore caricamento modello.<br>${modelConfig.model}</div>`;
+  } finally {
+    isSwitchingModel = false;
+  }
+}
+
+function switchModel(delta){
+  if(!modelKeys || modelKeys.length < 2) {
+    console.warn("Non ci sono abbastanza modelli per cambiare.");
+    return;
+  }
+
+  if(isSwitchingModel) {
+    console.warn("Cambio modello già in corso.");
+    return;
+  }
+
+  let currentIndex = modelKeys.indexOf(currentModelKey);
+
+  if(currentIndex < 0){
+    currentIndex = modelSelect.selectedIndex >= 0 ? modelSelect.selectedIndex : 0;
+  }
+
+  const nextIndex = (currentIndex + delta + modelKeys.length) % modelKeys.length;
+  const nextKey = modelKeys[nextIndex];
+
+  currentModelKey = nextKey;
+  modelSelect.value = nextKey;
+
+  loadModel(nextKey, delta >= 0 ? 1 : -1);
+}
+
+async function start(){
+  setInterfaceVisible(false);
+  manifest = await fetch("configurator.json").then(r=>r.json());
+  modelKeys = Object.keys(manifest);
+
+  Object.entries(manifest).forEach(([key, cfg])=>{
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = (cfg.label || key).replace("Pants","Pantaloni").replace("Polo","Polo");
+    modelSelect.appendChild(opt);
+  });
+
+  modelSelect.onchange = ()=>{
+    const currentIndex = Math.max(0, modelKeys.indexOf(currentModelKey));
+    const nextIndex = Math.max(0, modelKeys.indexOf(modelSelect.value));
+    loadModel(modelSelect.value, nextIndex >= currentIndex ? 1 : -1);
+  };
+
+  const prevButton = document.getElementById("prevModel");
+  const nextButton = document.getElementById("nextModel");
+
+  prevButton.addEventListener("click", (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    switchModel(-1);
+  });
+
+  nextButton.addEventListener("click", (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    switchModel(1);
+  });
+
+  const glowColor = document.getElementById("glowColor");
+  const glowRange = document.getElementById("glowRange");
+  const backgroundSelect = document.getElementById("backgroundSelect");
+
+  function applyGlowColor(){
+    const color = glowColor.value;
+    const intensity = Number(glowRange.value) / 100;
+
+    const threeColor = new THREE.Color(color);
+    controllableLights.forEach((l, i)=>{
+      l.color.set(threeColor);
+      l.intensity = [2.8, 2.5, 2.2][i] * (0.45 + intensity);
+    });
+
+    const logo = document.querySelector(".logo-bg");
+    const a = Math.max(.25, intensity);
+    logo.style.filter = `drop-shadow(0 0 ${28 + intensity * 34}px ${color}) drop-shadow(0 0 ${80 + intensity * 120}px ${color})`;
+    logo.style.opacity = String(0.42 + intensity * 0.5);
+  }
+
+  glowColor.oninput = applyGlowColor;
+  glowRange.oninput = applyGlowColor;
+  applyGlowColor();
+
+  backgroundSelect.onchange = ()=>{
+    app.classList.remove("bg-normal","bg-negative","bg-hdri1","bg-hdri2","bg-hdri3");
+    app.classList.add("bg-" + backgroundSelect.value);
+  };
+
+  const first = modelKeys[0];
+  currentModelKey = first;
+  modelSelect.value = first;
+  loadModel(first, 1);
+}
+
+document.getElementById("resetBtn").onclick = ()=> model && centerAndFit(model);
+
+document.getElementById("wireBtn").onclick = ()=>{
+  wireframe = !wireframe;
+  if(model){
+    model.traverse(o=>{
+      if(!o.isMesh || !o.material) return;
+      if(Array.isArray(o.material)) o.material.forEach(mat=>mat.wireframe = wireframe);
+      else o.material.wireframe = wireframe;
+    });
+  }
+};
+
+document.getElementById("autoBtn").onclick = ()=>{
+  controls.autoRotate = !controls.autoRotate;
+  document.getElementById("autoBtn").textContent = controls.autoRotate ? "AUTO" : "Auto Off";
+};
+
+document.getElementById("shotBtn").onclick = ()=>{
+  const a = document.createElement("a");
+  a.href = renderer.domElement.toDataURL("image/png");
+  a.download = `memento-${currentModelKey || "configurator"}.png`;
+  a.click();
+};
+
+addEventListener("resize", ()=>{
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+start();
+</script>
+
+<script>
+window.startMementoExperience=function(){
+const intro=document.getElementById('memento-intro');
+intro.classList.add('hidden');
+setTimeout(()=>intro.remove(),1200);
+};
+
+window.addEventListener('load',()=>{
+const canvas=document.querySelector('canvas');
+if(canvas){
+canvas.classList.add('memento-floating');
+}
+});
+</script>
+
+</body>
+</html>
